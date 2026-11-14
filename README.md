@@ -24,6 +24,7 @@ Some projects pull data from [Kaggle](https://www.kaggle.com/) via `kagglehub`. 
 | [California Housing Decision Tree](#california-housing-decision-tree)      | `caliornia_decision_tree.py`    | DecisionTree, depth sweep, cross-validation       |
 | [NYC Taxi Fare](#nyc-taxi-fare)                                            | `nyc_taxi_fare_prediction.py`   | pipelines, trees, forests, gradient boosting      |
 | [Credit Card Fraud](#credit-card-fraud)                                    | `credit_fraud_fraud.py`         | logistic regression, class weight, threshold cost |
+| [SVM vs Logistic Regression](#svm-vs-logistic-regression)                  | `svm_vslogistic_regression.py`  | SVM, logistic regression, GridSearchCV, recall    |
 
 ---
 
@@ -186,6 +187,26 @@ False positives cost £5 and false negatives cost £500.
 
 ```bash
 python credit_fraud_fraud.py
+```
+
+---
+
+### SVM vs Logistic Regression
+
+Compares scaled logistic regression and an RBF support vector classifier on the Wisconsin breast cancer dataset, tuning both for malignant recall.
+
+**What it does**
+
+1. Loads `load_breast_cancer` and flips the labels so malignant is the positive class (`1`)
+2. Prints the benign and malignant counts, then makes a stratified 80/20 train/test split
+3. Tunes logistic regression over `C` in `{0.01, 0.1, 1, 10}` with 5-fold stratified `GridSearchCV`, scoring malignant recall
+4. Tunes an RBF `SVC` over `C` in `{0.1, 1, 10, 100}` and `gamma` in `{scale, 0.001, 0.01, 0.1}` the same way
+5. For each model, prints the best parameters, cross-validated recall (mean ± std), and a single test-set confusion matrix, precision, and recall
+
+**Run**
+
+```bash
+python svm_vslogistic_regression.py
 ```
 
 ---
