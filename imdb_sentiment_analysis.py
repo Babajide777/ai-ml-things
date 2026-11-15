@@ -1,11 +1,20 @@
 from datasets import load_dataset
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline, make_pipeline
 
 RANDOM_STATE = 42
 C_VALUES = [0.01, 0.1, 1, 10]
+BOOK_CORRECT_NEGATIVE = 10795
+BOOK_CORRECT_POSITIVE = 10966
+BOOK_TEST_SIZE = 24800
+NEW_REVIEWS = [
+    "The long lines and poor customer service really turned me off.",
+    "The food was great.",
+    "not bad at all",
+]
 
 
 def load_data():
@@ -85,7 +94,7 @@ def search_models(train_df):
     return grid
 
 
-def report_search(grid, test_df):
+def report_search(grid):
     print("=== Count vs TF-IDF, stop words, C ===")
     rows = zip(
         grid.cv_results_["mean_test_score"],
@@ -103,7 +112,53 @@ def report_search(grid, test_df):
         f"best: {type(best['vectorizer']).__name__}, "
         f"stop_words={best['vectorizer__stop_words']}, C={best['clf__C']}"
     )
-    print(f"best test accuracy: {grid.score(test_df['text'], test_df['label']):.4f}")
+
+
+def evaluate_on_test(model, test_df):
+    y_true = test_df["label"]
+    y_pred = model.predict(test_df["text"])
+    y_proba = model.predict_proba(test_df["text"])[:, 1]
+    matrix = confusion_matrix(y_true, y_pred, labels=[0, 1])
+    correct_negative = int(matrix[0, 0])
+    correct_positive = int(matrix[1, 1])
+    correct = correct_negative + correct_positive
+    n = len(test_df)
+    book_correct = BOOK_CORRECT_NEGATIVE + BOOK_CORRECT_POSITIVE
+
+    print("=== test evaluation ===")
+    print(f"accuracy: {accuracy_score(y_true, y_pred):.4f}")
+    print(f"ROC AUC: {roc_auc_score(y_true, y_proba):.4f}")
+    print("confusion matrix (rows=actual [0, 1], cols=predicted [0, 1]):")
+    print(matrix)
+    print(
+        f"correct: {correct_negative} negative + {correct_positive} positive "
+        f"= {correct} of {n} ({correct / n:.1%})"
+    )
+    print(
+        f"book: {BOOK_CORRECT_NEGATIVE} negative + {BOOK_CORRECT_POSITIVE} positive "
+        f"= {book_correct} of about {BOOK_TEST_SIZE} ({book_correct / BOOK_TEST_SIZE:.1%})"
+    )
+
+
+def score_new_text(model):
+    probabilities = model.predict_proba(NEW_REVIEWS)[:, 1]
+    print("=== new text (probability of positive) ===")
+    for review, probability in zip(NEW_REVIEWS, probabilities):
+        print(f"{probability:.4f}  {review}")
+
+
+def print_top_coefficients(model, n=15):
+    words = model.named_steps["vectorizer"].get_feature_names_out()
+    coefficients = model.named_steps["clf"].coef_[0]
+    order = coefficients.argsort()
+
+    print("=== 15 most positive coefficients ===")
+    for index in order[-n:][::-1]:
+        print(f"{coefficients[index]: .4f}  {words[index]}")
+
+    print("=== 15 most negative coefficients ===")
+    for index in order[:n]:
+        print(f"{coefficients[index]: .4f}  {words[index]}")
 
 
 def main():
@@ -122,7 +177,11 @@ def main():
     print(f"baseline test accuracy: {accuracy:.4f}")
 
     grid = search_models(train_df)
-    report_search(grid, test_df)
+    report_search(grid)
+    model = grid.best_estimator_
+    evaluate_on_test(model, test_df)
+    score_new_text(model)
+    print_top_coefficients(model)
 
 if __name__ == "__main__":
     main()
