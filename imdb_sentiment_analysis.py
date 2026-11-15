@@ -2,11 +2,11 @@ from datasets import load_dataset
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
-from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_score
+from sklearn.pipeline import Pipeline
 
 RANDOM_STATE = 42
-C_VALUES = [0.01, 0.1, 1, 10]
+C_VALUES = [0.01, 0.1, 1, 10, 30, 100]
 BOOK_CORRECT_NEGATIVE = 10795
 BOOK_CORRECT_POSITIVE = 10966
 BOOK_TEST_SIZE = 24800
@@ -25,7 +25,6 @@ def load_data():
 
 
 def preprocess_data(df):
-    df = df.dropna()
     df = df.drop_duplicates()
     df = df.reset_index(drop=True)
     return df
@@ -55,18 +54,15 @@ def remove_train_test_overlap(train_df, test_df):
     return train_df, test_df
 
 
-def make_baseline_pipeline():
-    return make_pipeline(
-        CountVectorizer(ngram_range=(1, 2), min_df=20),
-        LogisticRegression(max_iter=1000, random_state=RANDOM_STATE),
-    )
-
-
-def make_search_pipeline():
+def make_sentiment_pipeline():
     return Pipeline([
         ("vectorizer", CountVectorizer(ngram_range=(1, 2), min_df=20)),
         ("clf", LogisticRegression(max_iter=1000, random_state=RANDOM_STATE)),
     ])
+
+
+def make_cv():
+    return StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
 
 
 def search_param_grid():
@@ -81,12 +77,23 @@ def search_param_grid():
     }
 
 
+def report_baseline(train_df):
+    scores = cross_val_score(
+        make_sentiment_pipeline(),
+        train_df["text"],
+        train_df["label"],
+        cv=make_cv(),
+        scoring="accuracy",
+        n_jobs=-1,
+    )
+    print(f"baseline CV accuracy: {scores.mean():.4f} +/- {scores.std():.4f}")
+
+
 def search_models(train_df):
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
     grid = GridSearchCV(
-        estimator=make_search_pipeline(),
+        estimator=make_sentiment_pipeline(),
         param_grid=search_param_grid(),
-        cv=cv,
+        cv=make_cv(),
         scoring="accuracy",
         n_jobs=-1,
     )
@@ -152,11 +159,11 @@ def print_top_coefficients(model, n=15):
     coefficients = model.named_steps["clf"].coef_[0]
     order = coefficients.argsort()
 
-    print("=== 15 most positive coefficients ===")
+    print(f"=== {n} most positive coefficients ===")
     for index in order[-n:][::-1]:
         print(f"{coefficients[index]: .4f}  {words[index]}")
 
-    print("=== 15 most negative coefficients ===")
+    print(f"=== {n} most negative coefficients ===")
     for index in order[:n]:
         print(f"{coefficients[index]: .4f}  {words[index]}")
 
@@ -171,10 +178,7 @@ def main():
     print(f"test size after removing overlap: {len(test_df)}")
     print_class_balance(test_df, "test after removing overlap")
 
-    baseline = make_baseline_pipeline()
-    baseline.fit(train_df["text"], train_df["label"])
-    accuracy = baseline.score(test_df["text"], test_df["label"])
-    print(f"baseline test accuracy: {accuracy:.4f}")
+    report_baseline(train_df)
 
     grid = search_models(train_df)
     report_search(grid)
