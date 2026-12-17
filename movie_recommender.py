@@ -12,8 +12,6 @@ EXPECTED_ROWS = 4803
 TOP_BILLED_CAST = 5
 NAME_COLUMNS = ("genre_names", "keyword_names", "top_cast", "directors")
 TEST_TITLES = ["Skyfall", "Mulan", "The Dark Knight", "Spirited Away"]
-# min_df=20 would drop most actor and director tokens (few people appear in 20 films).
-# Leave the default so names can actually drive recommendations.
 
 
 def load_movies():
@@ -157,16 +155,16 @@ def main():
     df["features"] = df.apply(build_features, axis=1)
     print("Avatar features:", df.loc[df["title"] == "Avatar", "features"].iloc[0])
 
+    # min_df=20 would drop most actor and director tokens (few people appear
+    # in 20 films). Leave the default so names can actually drive recommendations.
     count_sim = fit_similarity(df["features"], CountVectorizer(stop_words="english"))
     tfidf_sim = fit_similarity(df["features"], TfidfVectorizer(stop_words="english"))
     print_recommendations("CountVectorizer", df, count_sim)
     print_recommendations("TfidfVectorizer", df, tfidf_sim)
-    print(
-        "TF-IDF vs count: mixed. Count keeps Skyfall in Bond (Spectre, Quantum of "
-        "Solace, Casino Royale) closer to the book; TF-IDF inserts Spy Kids. "
-        "Spirited Away is the other way around: TF-IDF surfaces Miyazaki "
-        "(Mononoke, Howl's, Ponyo) while Count drifts into generic animation."
-    )
+    # TF-IDF vs count: mixed. Count keeps Skyfall in Bond (Spectre, Quantum of
+    # Solace, Casino Royale) closer to the book; TF-IDF inserts Spy Kids.
+    # Spirited Away is the other way around: TF-IDF surfaces Miyazaki
+    # (Mononoke, Howl's, Ponyo) while Count drifts into generic animation.
 
 
 if __name__ == "__main__":
