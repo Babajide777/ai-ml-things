@@ -2,6 +2,8 @@ import json
 
 import kagglehub
 from kagglehub import KaggleDatasetAdapter
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 DATASET = "tmdb/tmdb-movie-metadata"
 file_path = "tmdb_5000_movies.csv"
@@ -9,6 +11,9 @@ file_path_credits = "tmdb_5000_credits.csv"
 EXPECTED_ROWS = 4803
 TOP_BILLED_CAST = 5
 NAME_COLUMNS = ("genre_names", "keyword_names", "top_cast", "directors")
+TEST_TITLES = ["Skyfall", "Mulan", "The Dark Knight", "Spirited Away"]
+# min_df=20 would drop most actor and director tokens (few people appear in 20 films).
+# Leave the default so names can actually drive recommendations.
 
 
 def load_movies():
@@ -105,6 +110,39 @@ def build_features(row):
     return " ".join(parts)
 
 
+def fit_similarity(texts, vectorizer):
+    matrix = vectorizer.fit_transform(texts)
+    return cosine_similarity(matrix)
+
+
+def get_recommendations(title, df, similarity, n=10):
+    """Return n similar titles. Match case-insensitively; unknown titles → [].
+
+    Duplicate titles (remakes) pick the row with the highest popularity, then
+    skip that row so the query film is never recommended back to itself.
+    """
+    matches = df.index[df["title"].str.casefold() == title.casefold()]
+    if len(matches) == 0:
+        return []
+    idx = df.loc[matches, "popularity"].idxmax()
+    ranked = similarity[idx].argsort()[::-1]
+    recs = []
+    for other in ranked:
+        if other == idx:
+            continue
+        recs.append(df.loc[other, "title"])
+        if len(recs) == n:
+            break
+    return recs
+
+
+def print_recommendations(label, df, similarity):
+    print(f"=== {label} ===")
+    print("unknown title:", get_recommendations("not a real movie", df, similarity))
+    for title in TEST_TITLES:
+        print(f"{title}: {get_recommendations(title, df, similarity)}")
+
+
 def main():
     movies = load_movies()
     credits = load_credits()
@@ -118,6 +156,17 @@ def main():
     df = tokenize_names(df)
     df["features"] = df.apply(build_features, axis=1)
     print("Avatar features:", df.loc[df["title"] == "Avatar", "features"].iloc[0])
+
+    count_sim = fit_similarity(df["features"], CountVectorizer(stop_words="english"))
+    tfidf_sim = fit_similarity(df["features"], TfidfVectorizer(stop_words="english"))
+    print_recommendations("CountVectorizer", df, count_sim)
+    print_recommendations("TfidfVectorizer", df, tfidf_sim)
+    print(
+        "TF-IDF vs count: mixed. Count keeps Skyfall in Bond (Spectre, Quantum of "
+        "Solace, Casino Royale) closer to the book; TF-IDF inserts Spy Kids. "
+        "Spirited Away is the other way around: TF-IDF surfaces Miyazaki "
+        "(Mononoke, Howl's, Ponyo) while Count drifts into generic animation."
+    )
 
 
 if __name__ == "__main__":
