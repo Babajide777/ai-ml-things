@@ -1,0 +1,584 @@
+[
+  {
+    "term": "Error (residual)",
+    "meaning": "Real value minus predicted value for one example.",
+    "example": "A house worth $300k predicted at $250k has an error of $50k.",
+    "section": "Measuring regression models"
+  },
+  {
+    "term": "MAE — mean absolute error",
+    "meaning": "Average size of the miss, ignoring direction. Every dollar of error counts the same.",
+    "example": "Linear model: $53,320 off on a typical house.",
+    "section": "Measuring regression models"
+  },
+  {
+    "term": "MSE — mean squared error",
+    "meaning": "Average of the squared errors. Punishes big misses heavily; units are squared, so hard to read.",
+    "example": "What linear regression minimises when it fits its line.",
+    "section": "Measuring regression models"
+  },
+  {
+    "term": "RMSE — root mean squared error",
+    "meaning": "Square root of MSE, back in real units. Always ≥ MAE; a big gap above MAE means some large misses.",
+    "example": "Linear model: $74,558 vs MAE $53,320, so some big misses.",
+    "section": "Measuring regression models"
+  },
+  {
+    "term": "R² — coefficient of determination",
+    "meaning": "How much better than always guessing the average. 1 = perfect, 0 = no better than the average, negative = worse.",
+    "example": "Linear 0.58, depth-8 tree 0.68, dummy model about 0.",
+    "section": "Measuring regression models"
+  },
+  {
+    "term": "Baseline",
+    "meaning": "A deliberately dumb model to beat. A score only means something compared with it.",
+    "example": "DummyRegressor(strategy=\"mean\").",
+    "section": "Measuring regression models"
+  },
+  {
+    "term": "Accuracy",
+    "meaning": "Share of predictions that are correct. Misleading when one class dominates.",
+    "example": "99.8% accuracy by calling every card transaction legitimate.",
+    "section": "Measuring classification models"
+  },
+  {
+    "term": "Precision",
+    "meaning": "Of the cases the model flagged, the share that really were positive.",
+    "example": "Of transactions flagged as fraud, how many were fraud.",
+    "section": "Measuring classification models"
+  },
+  {
+    "term": "Recall",
+    "meaning": "Of the real positive cases, the share the model caught.",
+    "example": "Of all real frauds, how many were flagged.",
+    "section": "Measuring classification models"
+  },
+  {
+    "term": "Log loss",
+    "meaning": "−ln(probability the model gave to the true answer), averaged. Small when confident and right, large and unbounded when confident and wrong. What logistic regression minimises.",
+    "example": "Legit transaction at p = 0.6: 0.92; at p = 0.99: 4.61. Accuracy scores both as one error.",
+    "section": "Measuring classification models"
+  },
+  {
+    "term": "Confusion matrix",
+    "meaning": "A 2×2 count of true/false positives and negatives; precision and recall come from it.",
+    "example": "10,000 transactions, 20 frauds, 30 flagged: TP 15, FP 15, FN 5, TN 9,965 → precision 0.50, recall 0.75, accuracy 99.8%.",
+    "section": "Measuring classification models"
+  },
+  {
+    "term": "Decision threshold / precision–recall trade-off",
+    "meaning": "The p above which a case is flagged. Raising it flags fewer: precision up, recall down. Choose it by the cost of FP vs FN, not by default.",
+    "example": "FP £5, FN £500: threshold 0.5 costs £2,575, 0.9 costs £5,505.",
+    "section": "Measuring classification models"
+  },
+  {
+    "term": "Train / test split",
+    "meaning": "Hold back data the model never sees in training, to judge it on unseen examples.",
+    "example": "test_size=0.2: 80% train, 20% test.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "Stratified split",
+    "meaning": "A split that keeps the same class proportions in every part. Classification only.",
+    "example": "Iris split with equal species shares.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "CV — cross-validation",
+    "meaning": "Split the training data into k parts (folds); train on k−1, score on the one left out, repeat k times. Gives k scores instead of one lucky or unlucky one.",
+    "example": "5-fold CV in the kNN and tree projects.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "CV R²",
+    "meaning": "R² from cross-validation, reported as mean ± std of the fold scores. The mean is the expected score on unseen data; the std is how much it wobbles.",
+    "example": "Depth-8 tree: 0.6964 ± 0.0154.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "KFold / StratifiedKFold",
+    "meaning": "sklearn's fold splitters. Use shuffle=True with a fixed random_state.",
+    "example": "StratifiedKFold for iris; KFold for regression.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "std — standard deviation",
+    "meaning": "How spread out a set of numbers is. If two scores differ by less than their std, treat them as tied.",
+    "example": "Prefer the simpler model within one std.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "Underfitting",
+    "meaning": "Model too simple: high error on training and test data.",
+    "example": "Linear model: train R² 0.61, test 0.58.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "Overfitting",
+    "meaning": "Model memorised the training data, noise included: near-perfect on training, worse on new data.",
+    "example": "Unlimited tree: train R² 1.000, CV 0.607.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "Data leakage",
+    "meaning": "Information from test data slipping into training, making scores look better than reality.",
+    "example": "Fitting the scaler on all data instead of training data only.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "random_state",
+    "meaning": "A fixed seed so random steps (splits, shuffles) repeat exactly.",
+    "example": "RANDOM_SEED = 42.",
+    "section": "Testing a model honestly"
+  },
+  {
+    "term": "Feature",
+    "meaning": "An input column the model learns from.",
+    "example": "Median income, house age.",
+    "section": "Preparing data"
+  },
+  {
+    "term": "Label / target",
+    "meaning": "The value the model predicts.",
+    "example": "Median house value.",
+    "section": "Preparing data"
+  },
+  {
+    "term": "Feature scaling",
+    "meaning": "Putting features on comparable scales. Needed for distance, penalty and gradient-based models; not for trees.",
+    "example": "StandardScaler before kNN.",
+    "section": "Preparing data"
+  },
+  {
+    "term": "StandardScaler",
+    "meaning": "Rescales each feature to mean 0 and standard deviation 1.",
+    "example": "Used inside every kNN pipeline.",
+    "section": "Preparing data"
+  },
+  {
+    "term": "Pipeline",
+    "meaning": "Chains preparation and model so each CV fold fits the scaler on its own training part, preventing leakage.",
+    "example": "make_pipeline(StandardScaler(), ...).",
+    "section": "Preparing data"
+  },
+  {
+    "term": "One-hot encoding",
+    "meaning": "Turns one text column into several 0/1 columns, one per category, so models can use it.",
+    "example": "pickup_borough → is_Manhattan, is_Queens, …",
+    "section": "Preparing data"
+  },
+  {
+    "term": "ColumnTransformer",
+    "meaning": "Applies different preparation to different columns inside one Pipeline step.",
+    "example": "Scale numbers, one-hot encode boroughs (taxi project).",
+    "section": "Preparing data"
+  },
+  {
+    "term": "Vectorization",
+    "meaning": "Turning text into rows of numbers a model can use.",
+    "example": "IMDB reviews → word-count rows.",
+    "section": "Text"
+  },
+  {
+    "term": "Bag of words",
+    "meaning": "One column per vocabulary word, one row per document, cells are counts; word order is ignored.",
+    "example": "CountVectorizer.",
+    "section": "Text"
+  },
+  {
+    "term": "Vocabulary",
+    "meaning": "The set of words learned in fit; unseen words are dropped at transform.",
+    "example": "\"pizza\" vanished from \"cheap cheap pizza\".",
+    "section": "Text"
+  },
+  {
+    "term": "Stop words",
+    "meaning": "Very common words optionally removed before counting.",
+    "example": "Removing them cost 1.6 points on IMDB (the list includes not).",
+    "section": "Text"
+  },
+  {
+    "term": "n-gram",
+    "meaning": "A run of n consecutive words treated as one feature.",
+    "example": "ngram_range=(1, 2) adds pairs like \"not bad\".",
+    "section": "Text"
+  },
+  {
+    "term": "min_df / max_df",
+    "meaning": "Drop words in too few / too many documents.",
+    "example": "min_df=20 on IMDB.",
+    "section": "Text"
+  },
+  {
+    "term": "Sparse matrix",
+    "meaning": "Stores only non-zero cells; most word counts are zero.",
+    "example": "Why the book calls .toarray() to display it.",
+    "section": "Text"
+  },
+  {
+    "term": "TF-IDF",
+    "meaning": "Term frequency × inverse document frequency, rows scaled to length 1; rare words weigh more.",
+    "example": "Best IMDB model: TF-IDF + logistic regression, 90.0%.",
+    "section": "Text"
+  },
+  {
+    "term": "Embedding",
+    "meaning": "A dense learned vector where similar meanings sit close together.",
+    "example": "Coming in Chapter 13 and Part III.",
+    "section": "Text"
+  },
+  {
+    "term": "Naive Bayes",
+    "meaning": "Classifier that multiplies the class prior by P(word | class) for each word, assuming words are independent; fits by counting.",
+    "example": "MultinomialNB: \"credit score tomorrow\" ≈ 72% spam.",
+    "section": "Text"
+  },
+  {
+    "term": "Prior",
+    "meaning": "Probability of a class before looking at the text.",
+    "example": "P(spam) = 0.5 in the book's four emails; 12.4% in SMS.",
+    "section": "Text"
+  },
+  {
+    "term": "Laplace (additive) smoothing",
+    "meaning": "Add alpha to every word count so an unseen word doesn't zero the product.",
+    "example": "alpha=0.1 was best on SMS.",
+    "section": "Text"
+  },
+  {
+    "term": "Calibration",
+    "meaning": "Whether a predicted 0.8 really means right 80% of the time; naive Bayes scores pile up near 0 and 1.",
+    "example": "Why naive Bayes scores shouldn't be shown as percentages.",
+    "section": "Text"
+  },
+  {
+    "term": "Calibration curve",
+    "meaning": "A plot of predicted probability against how often the event really happened. A well-calibrated model stays close to the diagonal.",
+    "example": "Next check for churn. Explained, not tested.",
+    "section": "Text"
+  },
+  {
+    "term": "CalibratedClassifierCV",
+    "meaning": "scikit-learn tool that adjusts a model’s probabilities to be more realistic, using cross-validation. Choose the threshold again afterwards, because a threshold belongs to one model.",
+    "example": "Explained, not tested.",
+    "section": "Text"
+  },
+  {
+    "term": "Operating threshold",
+    "meaning": "The probability cutoff used in production, chosen from cost, not left at 0.5.",
+    "example": "0.784 for ≥99% spam precision.",
+    "section": "Text"
+  },
+  {
+    "term": "Domain shift",
+    "meaning": "A model meets data unlike its training data and its accuracy collapses.",
+    "example": "SMS-trained filter gave email spam 0.007.",
+    "section": "Text"
+  },
+  {
+    "term": "Content-based filtering",
+    "meaning": "Recommending items whose own features resemble an item the user liked, with no data on other users.",
+    "example": "TMDB recommender built from genres, keywords, cast and directors.",
+    "section": "Text"
+  },
+  {
+    "term": "Cosine similarity",
+    "meaning": "The cosine of the angle between two vectors: 1 = same direction, 0 = nothing shared. Ignores length, so long and short documents compare fairly.",
+    "example": "Ranked films against Skyfall, Spirited Away and Mulan.",
+    "section": "Text"
+  },
+  {
+    "term": "Feature soup / token squashing",
+    "meaning": "Joining an item’s fields into one text string, with each multi-word name squashed into one token so it matches only as a whole.",
+    "example": "“Sam Mendes” → “SamMendes”, so a different Sam doesn’t count as a match.",
+    "section": "Text"
+  },
+  {
+    "term": "TF-IDF vs raw counts",
+    "meaning": "Raw counts weigh every shared token equally; TF-IDF boosts rare tokens and shrinks common ones, so similarity leans on distinctive features.",
+    "example": "TF-IDF found Miyazaki for Spirited Away; Count stayed tighter on Bond for Skyfall.",
+    "section": "Text"
+  },
+  {
+    "term": "PCA (principal component analysis)",
+    "meaning": "Rotates data onto new axes ranked by variance, so you can keep the first few and drop the rest.",
+    "example": "Chapter 6.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Principal component",
+    "meaning": "One of those axes: a unit-length direction, at right angles to the others.",
+    "example": "PC1 of y = 2x data points along (1, 2)/√5.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Explained variance ratio",
+    "meaning": "Each component’s share of the total variance; cumulative sums choose k.",
+    "example": "[0.50, 0.30, 0.12] → 3 components for 90%.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Reconstruction error",
+    "meaning": "How far a row is from its inverse-transformed version; large means it breaks the learned pattern.",
+    "example": "(2, 1) vs y = 2x: ≈ 1.34.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Dimensionality reduction",
+    "meaning": "Fewer columns while keeping most of the information.",
+    "example": "Faces: 2,914 → 150 pixels, still recognisable.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "t-SNE / UMAP",
+    "meaning": "Nonlinear reductions to 2–3 dimensions for plotting; keep near neighbours close. t-SNE in scikit-learn has no transform; UMAP (umap-learn) has an approximate one.",
+    "example": "Digits clusters look cleaner than with PCA.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Anomaly detection",
+    "meaning": "Finding rows unlike the normal data, usually without labels.",
+    "example": "PCA fraud scores.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Multivariate anomaly detection",
+    "meaning": "Flagging combinations of readings that don’t fit together, even if each one alone is fine.",
+    "example": "NASA bearings.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Autoencoder",
+    "meaning": "A neural network trained to reconstruct its input; a nonlinear version of PCA’s reconstruction error.",
+    "example": "Deep-learning chapters.",
+    "section": "Dimensionality reduction and anomaly detection"
+  },
+  {
+    "term": "Serialization (pickle, joblib)",
+    "meaning": "Writing a trained model to a file so another program can load it without retraining.",
+    "example": "Spam pipeline and its cutoff in one joblib file.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Training-serving skew",
+    "meaning": "Input data is prepared differently in training and in serving, so live predictions are worse than test results.",
+    "example": "A hard-coded cutoff that no longer matches the model is a close cousin.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "API / endpoint",
+    "meaning": "A web address other programs call to use your code; an endpoint is one such address.",
+    "example": "POST /predict.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "FastAPI",
+    "meaning": "A Python framework for building APIs, with input checks and a test page at /docs.",
+    "example": "Replaces the book’s Flask.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Pydantic",
+    "meaning": "Describes what valid input looks like; FastAPI uses it to reject bad requests with a 422 error.",
+    "example": "A ride distance must be above 0.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Docker image / container",
+    "meaning": "An image is a package holding the code and everything it needs; a container is a running copy of it.",
+    "example": "taxi-api example.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Pinning versions",
+    "meaning": "Fixing exact package versions so a rebuild matches the training environment.",
+    "example": "scikit-learn==… in requirements.txt.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "ONNX",
+    "meaning": "Open Neural Network Exchange: a model format that many languages can run without Python.",
+    "example": "Offline Android spam check.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "MLflow tracking",
+    "meaning": "A record of each training run: settings, scores and model.",
+    "example": "Comparing weekly retrains.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Model registry / alias",
+    "meaning": "Numbered versions of a model, with movable labels such as champion for the live one.",
+    "example": "Rolling back from v4 to v3.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "One-standard-error rule",
+    "meaning": "Choose the simplest model whose cross-validation score is within one standard error of the best score.",
+    "example": "Churn: logistic regression (0.660) over XGBoost (0.671).",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Cost-based threshold",
+    "meaning": "A cutoff set by what each mistake costs: false alarm cost ÷ (false alarm cost + missed case cost), if the probabilities are realistic.",
+    "example": "Churn: 1 ÷ (1 + 5) ≈ 0.17; the search found 0.16.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Out-of-fold predictions",
+    "meaning": "Cross-validation predictions, each made by a model that didn’t train on that row. Safe for choosing a threshold.",
+    "example": "Used for the spam and churn thresholds.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Liveness / readiness check",
+    "meaning": "Liveness says the process is running; readiness says it can answer, for example because the model has loaded.",
+    "example": "Churn: /health and /ready.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "Lockfile",
+    "meaning": "A generated file listing the exact version of every package, including indirect ones.",
+    "example": "Churn: uv.lock.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "CI (continuous integration)",
+    "meaning": "Checks that run automatically on each code change, such as tests.",
+    "example": "Churn: GitHub Actions.",
+    "section": "Shipping models"
+  },
+  {
+    "term": "ML — machine learning",
+    "meaning": "Learning a rule from examples when you can't write it by hand.",
+    "example": "Chapter 1.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Supervised / unsupervised",
+    "meaning": "Supervised has labels to learn from; unsupervised finds structure without labels.",
+    "example": "Iris (supervised), mall customers (unsupervised).",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Classification / regression",
+    "meaning": "Predicting a category vs predicting a number.",
+    "example": "Iris species vs house price.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "k-means",
+    "meaning": "Groups data into k clusters around centre points.",
+    "example": "Mall customers, k = 5.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Inertia / elbow method",
+    "meaning": "Inertia = total distance of points to their cluster centre. Pick k where adding clusters stops helping much (the elbow), not the lowest inertia.",
+    "example": "Elbow at k = 5.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "kNN — k-nearest neighbours",
+    "meaning": "Predicts from the k most similar training examples (majority vote or average).",
+    "example": "Iris, k = 5.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Linear regression",
+    "meaning": "Predicts a number as a weighted sum of features plus a starting value.",
+    "example": "$53k MAE on California housing.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Decision tree",
+    "meaning": "A stack of if/else splits learned from data; each leaf predicts the average of its training examples.",
+    "example": "Depth 8, $44,817 MAE.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "max_depth",
+    "meaning": "Most questions down any branch of a tree. Smaller = simpler.",
+    "example": "Swept from 1 to unlimited; 8 chosen.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "min_samples_leaf",
+    "meaning": "Fewest training examples a leaf must keep. Larger = simpler, less noise-chasing.",
+    "example": "Default 1.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Hyperparameter",
+    "meaning": "A setting you choose before training (k, max_depth), picked with CV, not training score.",
+    "example": "The depth sweep.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Bias / variance",
+    "meaning": "Bias = errors from a model too simple for the pattern (underfitting). Variance = jumpiness: small changes in training data give very different models (overfitting).",
+    "example": "Tree CV std grew from 0.008 at depth 1 to 0.024 unlimited.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Ensemble",
+    "meaning": "Many models combined into one prediction. Averaging only helps if their errors differ.",
+    "example": "Random forest, gradient boosting.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Random forest / bootstrapping",
+    "meaning": "Hundreds of deep trees, each on a random sample of rows drawn with replacement (bootstrapping) and random features per split; predictions averaged. Reduces variance; more trees never overfit.",
+    "example": "Taxi CV MAE 1.69 ± 0.09 vs single tree 1.78 ± 0.11.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Gradient boosting / learning rate / early stopping",
+    "meaning": "Shallow trees added one after another, each fitting the remaining errors, scaled by the learning rate. Reduces bias; too many trees overfit, so early stopping halts when held-out scores stop improving.",
+    "example": "HistGradientBoosting won taxi CV MAE at 1.58.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Extrapolation",
+    "meaning": "Predicting outside the range seen in training. Lines can; trees can't, since a leaf predicts an average of training values.",
+    "example": "36.7 mi ride: HGB $53, linear $105, actual $150.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "Logistic regression / sigmoid",
+    "meaning": "A weighted sum z, like linear regression, passed through the sigmoid 1 / (1 + e⁻ᶻ) to give a probability between 0 and 1. Default label: class 1 when p > 0.5.",
+    "example": "z = 2 → p ≈ 0.88 → predicted fraud.",
+    "section": "Models and their settings"
+  },
+  {
+    "term": "GBM — gradient boosting machine",
+    "meaning": "Trees built one after another, each fixing the previous ones' errors. XGBoost, LightGBM and CatBoost are popular versions. Lesson 3.",
+    "example": "",
+    "section": "Coming later in the plan"
+  },
+  {
+    "term": "SVM — support vector machine",
+    "meaning": "A classifier that finds the widest boundary between classes. Chapter 5.",
+    "example": "",
+    "section": "Coming later in the plan"
+  },
+  {
+    "term": "LLM — large language model",
+    "meaning": "A transformer trained on huge text corpora, e.g. Claude. Part III.",
+    "example": "",
+    "section": "Coming later in the plan"
+  },
+  {
+    "term": "RAG — retrieval-augmented generation",
+    "meaning": "Looking up relevant documents and giving them to an LLM with the question. Part III capstone.",
+    "example": "",
+    "section": "Coming later in the plan"
+  },
+  {
+    "term": "LoRA — low-rank adaptation",
+    "meaning": "A cheap way to fine-tune a large model by training small add-on weights. Part III.",
+    "example": "",
+    "section": "Coming later in the plan"
+  }
+]
