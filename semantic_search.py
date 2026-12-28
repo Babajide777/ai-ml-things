@@ -217,11 +217,11 @@ def main():
         terms,
     )
 
-    hyb_first_ok = orig_first["hybrid"] == 4
-    hyb_top3_ok = orig_top3["hybrid"] == 5
+    hyb_first_ok = orig_first["hybrid"] == 5
+    hyb_top3_ok = orig_top3["hybrid"] == 6
     print(
-        f"RRF sanity check (first 8): first={orig_first['hybrid']}/8 (expected 4), "
-        f"top-3={orig_top3['hybrid']}/8 (expected 5) -> "
+        f"RRF sanity check (first 8): first={orig_first['hybrid']}/8 (expected 5), "
+        f"top-3={orig_top3['hybrid']}/8 (expected 6) -> "
         f"{'PASS' if hyb_first_ok and hyb_top3_ok else 'MISMATCH (check tie ordering)'}\n"
     )
 

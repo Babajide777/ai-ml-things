@@ -370,6 +370,10 @@ Compares two ways of splitting a book chapter on PCA into chunks for semantic se
 | A: whole chapter            | 65     | 2/6               | 2/6      |
 | B: by section, with heading | 66     | 3/6               | 5/6      |
 
+**Extra setup**
+
+The chapter text is not in this repo because it is copyrighted. To run this script, save your own plain-text copy of Chapter 6 of *Applied Machine Learning and AI for Engineers* (Prosise, 2022) as `06-principal-component-analysis.txt` in the repo root. The first line is skipped as a label, and each section heading must be on its own line.
+
 **Run**
 
 ```bash
@@ -393,11 +397,11 @@ Answers questions about the same PCA chapter with a local language model, citing
 
 **Extra setup**
 
-Install [Ollama](https://ollama.com/download), then download the model and install the Python client, which is not in `requirements.txt`:
+1. Add the chapter text file described in [Chunk Search](#chunk-search)
+2. Install [Ollama](https://ollama.com/download), then download the model:
 
 ```bash
 ollama pull llama3.2
-pip install ollama
 ```
 
 **Run**
